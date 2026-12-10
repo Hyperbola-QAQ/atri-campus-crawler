@@ -78,23 +78,19 @@ PY
 
 fi
 
-# 从集群现有 Secret 复制密码，避免密码出现在本机输出或命令参数里。
-"${remote[@]}" python3 - <<'PY'
+# 运维侧管理专用 ACL 用户；发布只检查凭据是否已准备好。
+"${remote[@]}" python3 - <<'PYREMOTE'
+import base64
 import json
 import subprocess
 
-source = json.loads(subprocess.check_output([
-    "kubectl", "-n", "databases", "get", "secret", "valkey-authentication", "-o", "json"
+secret = json.loads(subprocess.check_output([
+    "kubectl", "-n", "atri-campus-crawler", "get", "secret", "crawler-valkey-runtime", "-o", "json"
 ]))
-password = source["data"]["password"]
-destination = {
-    "apiVersion": "v1", "kind": "Secret", "type": "Opaque",
-    "metadata": {"name": "crawler-redis-auth", "namespace": "atri-campus-crawler"},
-    "data": {"REDIS_PASSWORD": password},
-}
-subprocess.run(["kubectl", "apply", "-f", "-"],
-               input=json.dumps(destination).encode(), check=True, stdout=subprocess.DEVNULL)
-PY
+data = secret.get("data", {})
+if base64.b64decode(data.get("REDIS_USERNAME", "")) != b"atri-crawler" or not data.get("REDIS_PASSWORD"):
+    raise SystemExit("Crawler Valkey credentials are missing or invalid")
+PYREMOTE
 
 echo "上传源码版本：$release_id"
 "${remote[@]}" kubectl -n atri-campus-crawler delete pod crawler-state-importer --ignore-not-found --wait=true > /dev/null

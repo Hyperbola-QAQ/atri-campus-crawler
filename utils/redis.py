@@ -33,6 +33,7 @@ async def get_redis_client() -> redis.Redis:
             host=os.getenv("REDIS_HOST", "localhost"),
             port=int(os.getenv("REDIS_PORT", "6379")),
             db=int(os.getenv("REDIS_DB", "0")),
+            username=os.getenv("REDIS_USERNAME") or None,
             password=os.getenv("REDIS_PASSWORD") or None,
             decode_responses=os.getenv("REDIS_DECODE_RESPONSES", "true").lower()
             in {"1", "true", "yes"},

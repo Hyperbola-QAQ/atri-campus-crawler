@@ -14,7 +14,7 @@ cp -n config/academic_accounts.example.json config/academic_accounts.json
 ```
 
 教务登录所用的 Redis 可通过 `REDIS_HOST`、`REDIS_PORT`、`REDIS_DB`、
-`REDIS_PASSWORD`、`REDIS_SSL` 等环境变量配置，默认连接本机 6379 端口。电费
+`REDIS_USERNAME`、`REDIS_PASSWORD`、`REDIS_SSL` 等环境变量配置，默认连接本机 6379 端口。电费
 结果复用同一 Redis 配置；Redis 客户端可直接连接兼容 Redis 协议的 Valkey 服务。
 连接和读写超时可用 `REDIS_SOCKET_CONNECT_TIMEOUT`、`REDIS_SOCKET_TIMEOUT` 设置。
 

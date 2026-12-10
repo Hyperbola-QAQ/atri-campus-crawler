@@ -82,7 +82,7 @@ spec:
             - configMapRef:
                 name: crawler-runtime
             - secretRef:
-                name: crawler-redis-auth
+                name: crawler-valkey-runtime
             - secretRef:
                 name: crawler-runtime-secrets
           env:

@@ -18,6 +18,7 @@ async def test_get_redis_client_uses_environment(monkeypatch):
     monkeypatch.setenv("REDIS_HOST", "redis.example")
     monkeypatch.setenv("REDIS_PORT", "6380")
     monkeypatch.setenv("REDIS_DB", "2")
+    monkeypatch.setenv("REDIS_USERNAME", "atri-crawler")
     monkeypatch.setenv("REDIS_PASSWORD", "test-secret")
     monkeypatch.setenv("REDIS_DECODE_RESPONSES", "false")
     monkeypatch.setenv("REDIS_SSL", "true")
@@ -33,6 +34,7 @@ async def test_get_redis_client_uses_environment(monkeypatch):
             "host": "redis.example",
             "port": 6380,
             "db": 2,
+            "username": "atri-crawler",
             "password": "test-secret",
             "decode_responses": False,
             "ssl": True,
