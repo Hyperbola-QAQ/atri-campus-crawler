@@ -162,7 +162,7 @@ uv run python scripts/sync_electricity_rooms.py
 | --- | --- | --- |
 | 查询全部账号 | `GET /api/v1/electricity/accounts` | 无 |
 | 新增账号 | `POST /api/v1/electricity/accounts` | `{"xh":"学号","pwd":"密码"}` |
-| 修改账号或密码 | `PUT /api/v1/electricity/accounts/{xh}` | `{"xh":"新学号","pwd":"新密码"}`，两个字段至少提供一个 |
+| 修改账号或密码 | `PATCH /api/v1/electricity/accounts/{xh}` | `{"xh":"新学号","pwd":"新密码"}`，两个字段至少提供一个 |
 | 删除账号 | `DELETE /api/v1/electricity/accounts/{xh}` | 无 |
 
 新增成功返回 `201`，删除成功返回 `204`；账号不存在返回 `404`，账号重复返回
@@ -199,7 +199,7 @@ uv run python scripts/sync_electricity_rooms.py
 | --- | --- | --- |
 | 查询全部账号 | `GET /api/v1/academic/accounts` | 无 |
 | 新增账号 | `POST /api/v1/academic/accounts` | `{"xh":"学号","pwd":"密码"}` |
-| 修改账号或密码 | `PUT /api/v1/academic/accounts/{xh}` | `{"xh":"新学号","pwd":"新密码"}`，至少提供一个字段 |
+| 修改账号或密码 | `PATCH /api/v1/academic/accounts/{xh}` | `{"xh":"新学号","pwd":"新密码"}`，至少提供一个字段 |
 | 删除账号 | `DELETE /api/v1/academic/accounts/{xh}` | 无 |
 
 同样地，响应绝不包含密码；新增、更新、删除分别返回 `201`、`200`、`204`。教务
@@ -257,7 +257,7 @@ uv run pytest tests/test_electricity_live_api.py -v
 
 `school` 表示学校（当前 `HNUCM`），`campus` 表示该学校内的校区；两者独立。
 教务查询及电费、教务账号池管理接口使用相同的学校代码，未实现的学校返回 422。
-账号池管理均支持 `?school=HNUCM`，POST/PUT 可在请求体显式提供同一个 `school`；
+账号池管理均支持 `?school=HNUCM`，POST/PATCH 可在请求体显式提供同一个 `school`。PATCH 保留省略字段，兼容旧 PUT 的相同行为。
 请求体与查询参数不一致时拒绝请求。响应返回学校字段，但始终不返回密码。
 
 两个账号池文件使用如下记录结构；旧记录省略 school 时按 HNUCM 读取，下一次
