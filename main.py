@@ -215,7 +215,11 @@ async def require_internal_token(request: Request, call_next):
                 status_code=503, content="crawler internal token is not configured"
             )
         if not secrets.compare_digest(supplied, f"Bearer {token}"):
-            return Response(status_code=401, content="invalid internal credentials")
+            return Response(
+                status_code=401,
+                headers={"WWW-Authenticate": "Bearer"},
+                content="invalid internal credentials",
+            )
     return await call_next(request)
 
 
@@ -274,6 +278,12 @@ async def create_electricity_account(
 
 
 @app.put(
+    "/api/v1/electricity/accounts/{username}",
+    deprecated=True,
+    response_model=ElectricityAccountResponse,
+    tags=["electricity-account-pool"],
+)
+@app.patch(
     "/api/v1/electricity/accounts/{username}",
     response_model=ElectricityAccountResponse,
     tags=["electricity-account-pool"],
@@ -375,6 +385,12 @@ async def create_academic_account(
 
 
 @app.put(
+    "/api/v1/academic/accounts/{username}",
+    deprecated=True,
+    response_model=AcademicAccountResponse,
+    tags=["academic-account-pool"],
+)
+@app.patch(
     "/api/v1/academic/accounts/{username}",
     response_model=AcademicAccountResponse,
     tags=["academic-account-pool"],

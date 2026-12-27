@@ -38,6 +38,7 @@ async def test_invalid_auth_does_not_write(api, authorization):
         json={"xh": "user", "pwd": "secret"},
     )
     assert response.status_code == 401
+    assert response.headers["www-authenticate"] == "Bearer"
     response = await api.get(
         "/api/v1/academic/accounts", headers={"Authorization": "Bearer contract-token"}
     )
@@ -92,3 +93,25 @@ async def test_parallel_duplicate_creation_has_one_winner(api):
 async def test_unconfigured_auth_is_unavailable(api, monkeypatch):
     monkeypatch.delenv("CRAWLER_INTERNAL_TOKEN")
     assert (await api.get("/api/v1/academic/accounts")).status_code == 503
+
+
+async def test_account_patch_and_legacy_put(api):
+    headers = {"Authorization": "Bearer contract-token"}
+    path = "/api/v1/academic/accounts"
+    created = await api.post(
+        path, headers=headers, json={"xh": "test", "pwd": "initial"}
+    )
+    assert created.status_code == 201
+    assert (await api.patch(path + "/test", json={"pwd": "other"})).status_code == 401
+    for method in ("PATCH", "PUT"):
+        result = await api.request(
+            method, path + "/test", headers=headers, json={"pwd": "changed"}
+        )
+        assert result.status_code == 200
+        assert result.json() == {"school": "HNUCM", "xh": "test"}
+    assert (
+        await api.patch(path + "/test", headers=headers, json={})
+    ).status_code == 422
+    for kind in ("academic", "electricity"):
+        methods = main.app.openapi()["paths"][f"/api/v1/{kind}/accounts/{{username}}"]
+        assert methods["put"]["deprecated"] and "patch" in methods
